@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symptom Checker</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 450px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    label {
+        font-weight: bold;
+        margin-top: 15px;
+        display: block;
+    }
+
+    .symptoms-list {
+        margin-bottom: 10px;
+    }
+
+    .symptoms-list input {
+        margin-right: 8px;
+    }
+
+    select, button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    button {
+        background: #4CAF50;
+        color: #fff;
+        cursor: pointer;
+        border: none;
+    }
+
+    button:hover {
+        background: #45a049;
+    }
+
+    #result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #eef2f7;
+        font-weight: bold;
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Self-Assessment Symptom Checker</h2>
+
+    <label>Select Symptoms:</label>
+
+    <div class="symptoms-list">
+        <label><input type="checkbox" value="fever"> Fever</label>
+        <label><input type="checkbox" value="cough"> Cough</label>
+        <label><input type="checkbox" value="fatigue"> Fatigue</label>
+        <label><input type="checkbox" value="headache"> Headache</label>
+        <label><input type="checkbox" value="breathing"> Difficulty Breathing</label>
+    </div>
+
+    <label for="severity">Overall Severity:</label>
+    <select id="severity">
+        <option value="low">Mild</option>
+        <option value="medium">Moderate</option>
+        <option value="high">Severe</option>
+    </select>
+
+    <button onclick="checkSymptoms()">Check Assessment</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function checkSymptoms() {
+    const selectedSymptoms = [...document.querySelectorAll(".symptoms-list input:checked")]
+        .map(s => s.value);
+
+    const severity = document.getElementById("severity").value;
+    const resultBox = document.getElementById("result");
+
+    if (selectedSymptoms.length === 0) {
+        resultBox.style.display = "block";
+        resultBox.style.background = "#ffdddd";
+        resultBox.innerHTML = "Please select at least one symptom.";
+        return;
+    }
+
+    // Simple risk logic
+    let risk = "Low";
+
+    if (severity === "medium" && selectedSymptoms.length >= 2) {
+        risk = "Medium";
+    }
+
+    if (
+        severity === "high" ||
+        selectedSymptoms.includes("breathing") ||
+        selectedSymptoms.length >= 4
+    ) {
+        risk = "High";
+    }
+
+    // Display result
+    resultBox.style.display = "block";
+    resultBox.style.background = risk === "High" ? "#ffdddd" :
+                                  risk === "Medium" ? "#fff3cd" :
+                                  "#d4edda";
+
+    resultBox.innerHTML = `
+        <strong>Assessment Result: ${risk} Risk</strong><br><br>
+        Symptoms: ${selectedSymptoms.join(", ")}<br>
+        Severity: ${severity}
+    `;
+}
+</script>
+
+</body>
+</html>
